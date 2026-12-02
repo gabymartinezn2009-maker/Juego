@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestra Historia: Días 22, 23 y 24 🎄♡</title>
+<style>
+:root {
+  --pink:#f6cbd9;
+  --darkpink:#d986a8;
+  --cream:#fff9ed;
+  --green:#668c70;
+  --ink:#4b3d33;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#1a1c23;color:var(--ink);
+  font-family:"Courier New",Courier,Georgia,monospace;overflow:hidden
+}
+button{
+  cursor:pointer;border:3px solid #5a463a;border-radius:10px;
+  padding:8px 14px;background:#ffd8e6;color:#4f3543;
+  font-weight:bold;font-family:inherit;
+  box-shadow:0 3px 0 #5a463a;transition:transform .08s,filter .15s
+}
+button:hover{filter:brightness(1.05)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
+
+#game{
+  position:relative;width:100vw;height:100dvh;
+  overflow:hidden;background:#15171e
+}
+#stage{
+  position:absolute;width:1000px;height:700px;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  border:6px solid #fff8ea;border-radius:18px;
+  box-shadow:0 0 0 4px #4b3d33,0 18px 45px rgba(0,0,0,.6);
+  overflow:hidden;background:#2d241e
+}
+
+/* --- ESCENARIOS --- */
+.scene{
+  position:absolute;inset:0;display:none;overflow:hidden
+}
+.scene.active{display:block}
+
+/* 1. Colegio */
+#scene-22{
+  background:radial-gradient(circle at 50% 50%, #e6d3b7 0%, #c5b094 100%);
+  background-size:40px 40px;
+}
+.blackboard{
+  position:absolute;top:30px;left:250px;width:500px;height:140px;
+  background:#3b5943;border:8px solid #73503b;border-radius:8px;
+  color:#e2eedd;padding:15px;text-align:center;font-size:18px;
+  box-shadow:0 6px 0 rgba(0,0,0,.2)
+}
+.desk{
+  position:absolute;width:100px;height:65px;background:#b88b60;
+  border:3px solid #5b473b;border-radius:8px;box-shadow:0 5px 0 rgba(0,0,0,.15)
+}
+
+/* 2. Fiesta */
+#scene-23{
+  background:radial-gradient(circle at 50% 40%, #3a2244 0%, #1a0f24 100%);
+}
+.disco-light{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 30% 30%, rgba(255,105,180,0.25), transparent 50%),
+             radial-gradient(circle at 70% 60%, rgba(138,43,226,0.25), transparent 50%);
+  animation:lights 4s infinite alternate
+}
+@keyframes lights{
+  0%{filter:hue-rotate(0deg)}
+  100%{filter:hue-rotate(120deg)}
+}
+.sofa{
+  position:absolute;left:620px;top:360px;width:180px;height:90px;
+  background:#8c3a5c;border:4px solid #4a1d30;border-radius:16px;
+  box-shadow:0 8px 0 rgba(0,0,0,.3)
+}
+
+/* 3. Casa Navidad */
+#scene-24{
+  background:radial-gradient(circle at 50% 50%, #573228 0%, #301913 100%);
+}
+.rug{
+  position:absolute;left:300px;top:350px;width:400px;height:240px;
+  background:#a83b3b;border:4px dashed #f0c978;border-radius:50%
+}
+.tree-navidad{
+  position:absolute;left:180px;top:180px;width:0;height:0;
+  border-left:55px solid transparent;border-right:55px solid transparent;
+  border-bottom:140px solid #2e5938;filter:drop-shadow(0 8px 0 rgba(0,0,0,.3))
+}
+.tree-navidad:after{
+  content:"⭐";position:absolute;left:-16px;top:-25px;font-size:30px
+}
+
+/* --- SPRITES --- */
+.pixel-sprite{
+  display:block;image-rendering:pixelated;
+  filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))
+}
+.actor{
+  position:absolute;z-index:10;transition:left .08s,top .08s
+}
+.actor.flip .pixel-sprite{transform:scaleX(-1)}
+
+.name-tag{
+  position:absolute;top:-24px;left:50%;transform:translateX(-50%);
+  background:#fff9ec;border:2px solid #5b473b;border-radius:6px;
+  padding:1px 6px;font-size:11px;font-weight:bold;white-space:nowrap
+}
+
+/* --- INTERFAZ RPG DE DIÁLOGOS Y OPCIONES --- */
+#dialog-box{
+  display:none;position:absolute;bottom:25px;left:50%;transform:translateX(-50%);
+  width:90%;max-width:750px;background:#14151d;color:#fff9ee;
+  border:4px solid #fff9ee;outline:4px solid #5b473b;border-radius:12px;
+  padding:20px;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.6)
+}
+#speaker-name{
+  color:#ffc2d6;font-size:18px;font-weight:bold;margin-bottom:8px
+}
+#dialog-text{
+  font-size:15px;line-height:1.5;min-height:45px
+}
+#options-container{
+  display:flex;gap:12px;margin-top:15px;flex-wrap:wrap
+}
+
+/* Top HUD */
+#top-hud{
+  position:absolute;top:15px;left:15px;right:15px;z-index:50;
+  display:flex;justify-content:space-between;align-items:center;pointer-events:none
+}
+#top-hud>*{pointer-events:auto}
+#day-title{
+  background:#fff9ec;border:3px solid #5b473b;border-radius:12px;
+  padding:8px 16px;font-weight:bold;box-shadow:0 3px 0 #5b473b
+}
+
+/* Animación Corazones */
+.heart-fx{
+  position:absolute;font-size:28px;pointer-events:none;z-index:99;
+  animation:heartFloat 2s forwards ease-out
+}
+@keyframes heartFloat{
+  0%{opacity:1;transform:translateY(0) scale(0.8)}
+  100%{opacity:0;transform:translateY(-80px) scale(1.4)}
+}
+
+/* Banner de Transición */
+#transition-overlay{
+  display:none;position:absolute;inset:0;background:rgba(20,15,25,0.92);
+  z-index:200;flex-direction:column;justify-content:center;align-items:center;
+  color:#fff9ee;text-align:center;padding:30px
+}
+#transition-overlay h1{color:#ffc2d6;font-size:32px;margin-bottom:10px}
+
+/* Carta Final */
+#final-letter-modal{
+  display:none;position:absolute;inset:20px;background:#fffdf7;
+  border:5px solid #5b473b;border-radius:18px;z-index:300;
+  padding:30px;overflow:auto;color:#4b3d33;box-shadow:0 0 50px rgba(0,0,0,.7)
+}
+#final-letter-modal h2{color:#a84c6c;text-align:center;margin-top:0}
+#final-letter-content{line-height:1.7;font-size:15px;white-space:pre-line}
+</style>
+</head>
+<body>
+
+<div id="game">
+ <div id="stage">
+  
+  <!-- HUD SUPERIOR -->
+  <div id="top-hud">
+   <div id="day-title">🎄 Día 22: El Colegio</div>
+   <button onclick="toggleMusic()">🎵 Música</button>
+  </div>
+
+  <!-- DÍA 22: EL COLEGIO -->
+  <div id="scene-22" class="scene active">
+   <div class="blackboard">Bienvenidos a Clase ✏️<br><small>El comienzo de nuestra historia</small></div>
+   <div class="desk" style="left:260px;top:400px"></div>
+   <div class="desk" style="left:600px;top:400px"></div>
+   
+   <div id="actor-gaby-22" class="actor" style="left:630px;top:370px">
+    <div class="name-tag">Gaby</div>
+    <canvas id="gaby-c22" class="pixel-sprite" width="52" height="72"></canvas>
+   </div>
+
+   <div id="actor-santi-22" class="actor" style="left:150px;top:370px">
+    <div class="name-tag">Santi</div>
+    <canvas id="santi-c22" class="pixel-sprite" width="66" height="78"></canvas>
+   </div>
+  </div>
+
+  <!-- DÍA 23: LA FIESTA -->
+  <div id="scene-23" class="scene">
+   <div class="disco-light"></div>
+   <div class="sofa"></div>
+   
+   <div id="actor-gaby-23" class="actor" style="left:440px;top:360px">
+    <div class="name-tag">Gaby</div>
+    <canvas id="gaby-c23" class="pixel-sprite" width="52" height="72"></canvas>
+   </div>
+
+   <div id="actor-santi-23" class="actor" style="left:370px;top:360px">
+    <div class="name-tag">Santi</div>
+    <canvas id="santi-c23" class="pixel-sprite" width="66" height="78"></canvas>
+   </div>
+  </div>
+
+  <!-- DÍA 24: NAVIDAD EN CASA -->
+  <div id="scene-24" class="scene">
+   <div class="tree-navidad"></div>
+   <div class="rug"></div>
+
+   <div class="actor" style="left:480px;top:430px">
+    <div class="name-tag">Chocorramo 🐕</div>
+    <div style="font-size:38px;text-align:center">🐕</div>
+   </div>
+
+   <div id="actor-gaby-24" class="actor" style="left:430px;top:370px">
+    <div class="name-tag">Gaby</div>
+    <canvas id="gaby-c24" class="pixel-sprite" width="52" height="72"></canvas>
+   </div>
+
+   <div id="actor-santi-24" class="actor" style="left:510px;top:370px">
+    <div class="name-tag">Santi</div>
+    <canvas id="santi-c24" class="pixel-sprite" width="66" height="78"></canvas>
+   </div>
+  </div>
+
+  <!-- CAJA DE DIÁLOGOS RPG -->
+  <div id="dialog-box">
+   <div id="speaker-name">Gaby</div>
+   <div id="dialog-text">...</div>
+   <div id="options-container"></div>
+  </div>
+
+  <!-- PANTALLA DE TRANSICIÓN ENTRE DÍAS -->
+  <div id="transition-overlay">
+   <h1 id="trans-title">¡Se han enamorado! 💕</h1>
+   <p id="trans-sub">El tiempo pasó y su historia apenas comenzaba...</p>
+   <button id="trans-btn" style="margin-top:20px;font-size:16px;">Continuar al Día 23 ✨</button>
+  </div>
+
+  <!-- MODAL DE LA CARTA FINAL DÍA 24 -->
+  <div id="final-letter-modal">
+   <h2>🎄 24 de Diciembre: Nuestra Carta Especial 💌</h2>
+   <div id="final-letter-content"></div>
+   <div style="text-align:center;margin-top:25px;">
+    <button onclick="location.reload()">🔄 Volver a vivir la historia</button>
+   </div>
+  </div>
+
+ </div>
+</div>
+
+<audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/11/22/audio_feb3763eb8.mp3?filename=christmas-background-music-127390.mp3"></audio>
+
+<script>
+/* --- DIBUJO DE AVATARES PIXEL-ART --- */
+function paintSprite(canvasId, px, rects){
+ const c = document.getElementById(canvasId);
+ if(!c) return;
+ const ctx = c.getContext("2d");
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.imageSmoothingEnabled = false;
+ rects.forEach(([x,y,w,h,col])=>{
+  ctx.fillStyle = col;
+  ctx.fillRect(x*px, y*px, w*px, h*px);
+ });
+}
+
+const SantiData = [
+ [1,13,6,8,"#231917"],[2,14,4,6,"#b8222e"],[3,13,2,2,"#7d141d"],[3,15,1,1,"#59b868"],
+ [5,16,1,1,"#f2c14e"],[4,18,1,1,"#59b868"],[8,1,7,1,"#231917"],[7,2,9,1,"#231917"],
+ [8,2,7,1,"#c82834"],[6,3,11,2,"#231917"],[7,3,9,2,"#c82834"],[16,4,3,3,"#231917"],
+ [17,5,2,2,"#fff9f5"],[6,5,11,2,"#231917"],[7,5,9,2,"#fff9f5"],[7,7,10,3,"#231917"],
+ [8,7,8,2,"#f5d358"],[9,7,5,1,"#ffe68a"],[7,9,10,6,"#231917"],[8,9,8,5,"#f7cba8"],
+ [9,10,2,2,"#2ea84f"],[13,10,2,2,"#2ea84f"],[9,10,1,1,"#8ef0a3"],[13,10,1,1,"#8ef0a3"],
+ [11,12,2,1,"#d99c7c"],[6,15,12,6,"#231917"],[7,15,10,5,"#c82834"],[11,15,2,5,"#fff9f5"],
+ [5,16,2,4,"#231917"],[6,16,1,3,"#c82834"],[17,16,2,4,"#231917"],[17,16,1,3,"#c82834"],
+ [8,20,8,5,"#231917"],[9,20,2,3,"#45281e"],[13,20,2,3,"#45281e"],[8,23,3,2,"#5e5552"],[13,23,3,2,"#5e5552"]
+];
+
+const GabyData = [
+ [6,1,6,1,"#231917"],[5,2,8,2,"#231917"],[6,2,6,2,"#c94a5a"],[12,2,3,3,"#231917"],
+ [13,3,2,2,"#f49cb2"],[4,4,9,2,"#231917"],[5,4,7,2,"#f49cb2"],[3,6,11,13,"#231917"],
+ [4,6,9,12,"#78452d"],[5,6,7,2,"#995b3d"],[5,8,7,6,"#231917"],[6,8,5,5,"#f7cba8"],
+ [6,9,2,2,"#5c321e"],[9,9,2,2,"#5c321e"],[6,9,1,1,"#b87c5a"],[9,9,1,1,"#b87c5a"],
+ [8,11,1,1,"#cf8d72"],[4,14,9,7,"#231917"],[5,14,7,6,"#f59cb8"],[6,15,5,1,"#f9bfd2"],
+ [3,15,2,4,"#231917"],[4,15,1,3,"#f59cb8"],[12,15,2,4,"#231917"],[12,15,1,3,"#f59cb8"],
+ [5,20,7,4,"#231917"],[5,21,2,2,"#d95f87"],[10,21,2,2,"#d95f87"]
+];
+
+function initSprites(){
+ ["c22","c23","c24"].forEach(id=>{
+  paintSprite("santi-"+id, 3, SantiData);
+  paintSprite("gaby-"+id, 3, GabyData);
+ });
+}
+
+/* --- SISTEMA DE AUDIO Y EFECTOS --- */
+const bgMusic = document.getElementById("bgMusic");
+let musicPlaying = false;
+function toggleMusic(){
+ if(musicPlaying){ bgMusic.pause(); musicPlaying=false; }
+ else { bgMusic.play(); musicPlaying=true; }
+}
+
+// Bleep de voz retro estilo Undertale
+function playTextBeep(){
+ try {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "square";
+  osc.frequency.setValueAtTime(320 + Math.random()*40, ctx.currentTime);
+  gain.gain.setValueAtTime(0.04, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(); osc.stop(ctx.currentTime + 0.05);
+ } catch(e){}
+}
+
+function spawnHearts(targetEl, count=6){
+ const rect = targetEl.getBoundingClientRect();
+ const stageRect = document.getElementById("stage").getBoundingClientRect();
+ for(let i=0; i<count; i++){
+  setTimeout(()=>{
+   const h = document.createElement("div");
+   h.className = "heart-fx";
+   h.innerText = "💖";
+   h.style.left = (rect.left - stageRect.left + 15 + Math.random()*30) + "px";
+   h.style.top = (rect.top - stageRect.top - 10) + "px";
+   document.getElementById("stage").appendChild(h);
+   setTimeout(()=>h.remove(), 2000);
+  }, i*250);
+ }
+}
+
+/* --- MOTOR DE DIÁLOGOS CON TEXTO ANIMADO --- */
+const dialogBox = document.getElementById("dialog-box");
+const speakerName = document.getElementById("speaker-name");
+const dialogText = document.getElementById("dialog-text");
+const optionsContainer = document.getElementById("options-container");
+let typeTimer = null;
+
+function showText(speaker, text, options=null){
+ dialogBox.style.display = "block";
+ speakerName.innerText = speaker;
+ dialogText.innerHTML = "";
+ optionsContainer.innerHTML = "";
+ if(typeTimer) clearInterval(typeTimer);
+
+ let i = 0;
+ typeTimer = setInterval(()=>{
+  if(i < text.length){
+   dialogText.innerHTML += text.charAt(i);
+   if(text.charAt(i) !== " ") playTextBeep();
+   i++;
+  } else {
+   clearInterval(typeTimer);
+   if(options){
+    options.forEach(opt=>{
+     const btn = document.createElement("button");
+     btn.innerText = opt.label;
+     btn.onclick = opt.action;
+     optionsContainer.appendChild(btn);
+    });
+   }
+  }
+ }, 35);
+}
+
+function hideDialog(){
+ dialogBox.style.display = "none";
+}
+
+/* --- LÓGICA DEL JUEGO POR DÍAS --- */
+
+// --- DÍA 22: EL COLEGIO ---
+function startDay22(){
+ document.getElementById("day-title").innerText = "🎄 Día 22: El Colegio";
+ const santi = document.getElementById("actor-santi-22");
+ let posX = 150;
+ 
+ // Caminata inicial de Santi hacia Gaby
+ const walk = setInterval(()=>{
+  if(posX < 540){
+   posX += 10;
+   santi.style.left = posX + "px";
+  } else {
+   clearInterval(walk);
+   step22_1();
+  }
+ }, 50);
+}
+
+function step22_1(){
+ showText("Gaby", "Oye Santi... disculpa, ¿me puedes pasar el sacapuntas?", [
+  { label: "Sí", action: ()=>step22_yes() },
+  { label: "No", action: ()=>step22_no() }
+ ]);
+}
+
+function step22_no(){
+ showText("Gaby", "¡Daleee no seas malo! Haha, ¿me lo pasas sí o no?", [
+  { label: "Está bien, sí", action: ()=>step22_yes() },
+  { label: "No", action: ()=>step22_no() }
+ ]);
+}
+
+function step22_yes(){
+ showText("Gaby", "¡Gracias, Santi! Eres un amor. ♡", [
+  { label: "Continuar hablando...", action: ()=>step22_talking() }
+ ]);
+}
+
+function step22_talking(){
+ showText("Narrador", "Y así se quedaron hablando entre risas toda la clase... Pasaron los días y...", [
+  { label: "Ver qué sucedió ✨", action: ()=>finishDay22() }
+ ]);
+}
+
+function finishDay22(){
+ hideDialog();
+ const gaby = document.getElementById("actor-gaby-22");
+ spawnHearts(gaby, 10);
+ 
+ setTimeout(()=>{
+  const overlay = document.getElementById("transition-overlay");
+  document.getElementById("trans-title").innerText = "¡Se han enamorado! 💕";
+  document.getElementById("trans-sub").innerText = "Aquel día en el colegio comenzó algo verdaderamente especial.";
+  const btn = document.getElementById("trans-btn");
+  btn.innerText = "Ir al Día 23 🎉";
+  btn.onclick = ()=>{
+   overlay.style.display = "none";
+   switchScene("scene-23");
+   startDay23();
+  };
+  overlay.style.display = "flex";
+ }, 2200);
+}
+
+// --- DÍA 23: LA FIESTA ---
+function startDay23(){
+ document.getElementById("day-title").innerText = "🎄 Día 23: La Fiesta";
+ showText("Narrador", "Noche de fiesta. La música suena y están bailando juntos...", [
+  { label: "Ir a un lugar más tranquilo", action: ()=>step23_sit() }
+ ]);
+}
+
+function step23_sit(){
+ showText("Santi", "¿Quieres que nos sentemos un rato a hablar solos?", [
+  { label: "Sí (Sentarse)", action: ()=>step23_seated() }
+ ]);
+}
+
+function step23_seated(){
+ const santi = document.getElementById("actor-santi-23");
+ const gaby = document.getElementById("actor-gaby-23");
+ santi.style.left = "640px"; santi.style.top = "330px";
+ gaby.style.left = "710px"; gaby.style.top = "330px";
+
+ showText("Gaby", "Santi... me encantó venir contigo. Oye... ¿me darías un beso?", [
+  { label: "¿Estás segura?", action: ()=>step23_sure() },
+  { label: "No", action: ()=>step23_noKiss() }
+ ]);
+}
+
+function step23_noKiss(){
+ showText("Gaby", "Aww... ¿En serio no quieres?", [
+  { label: "Bueno... ¿Estás segura?", action: ()=>step23_sure() },
+  { label: "No", action: ()=>step23_noKiss() }
+ ]);
+}
+
+function step23_sure(){
+ showText("Gaby", "¡Claro que sí! ¿Por qué no? ¿Acaso tú no quieres? ♡", [
+  { label: "Sí, claro que quiero", action: ()=>step23_kiss() },
+  { label: "No", action: ()=>step23_noKiss() }
+ ]);
+}
+
+function step23_kiss(){
+ const santi = document.getElementById("actor-santi-23");
+ santi.style.left = "680px";
+ spawnHearts(santi, 12);
+ showText("Narrador", "¡Se besaron bajo las luces de la fiesta! 💋✨", [
+  { label: "Continuar al Día 24 🎄", action: ()=>finishDay23() }
+ ]);
+}
+
+function finishDay23(){
+ hideDialog();
+ const overlay = document.getElementById("transition-overlay");
+ document.getElementById("trans-title").innerText = "¡Nuestro Primer Beso! 👩‍❤️‍💋‍👨";
+ document.getElementById("trans-sub").innerText = "Un momento mágico que marcó el inicio de nuestra historia de amor.";
+ const btn = document.getElementById("trans-btn");
+ btn.innerText = "Ir al Día 24 🎁";
+ btn.onclick = ()=>{
+  overlay.style.display = "none";
+  switchScene("scene-24");
+  startDay24();
+ };
+ overlay.style.display = "flex";
+}
+
+// --- DÍA 24: NAVIDAD EN CASA ---
+function startDay24(){
+ document.getElementById("day-title").innerText = "🎄 Día 24: Nochebuena en Casa";
+ showText("Gaby", "Wow... cuánto hemos pasado juntos, mi amor.", [
+  { label: "Responder...", action: ()=>step24_1() }
+ ]);
+}
+
+function step24_1(){
+ showText("Santi", "Sí... parece ayer que nos conocimos en el colegio.", [
+  { label: "Continuar...", action: ()=>step24_2() }
+ ]);
+}
+
+function step24_2(){
+ showText("Gaby", "Sí... ¿quién diría que ya han pasado 3 años desde ese día? Haha, ¡te amo con todo mi corazón!", [
+  { label: "Te amo más ♡", action: ()=>openFinalLetter() }
+ ]);
+}
+
+function openFinalLetter(){
+ hideDialog();
+ const modal = document.getElementById("final-letter-modal");
+ const content = document.getElementById("final-letter-content");
+ 
+ content.innerText = 
+`¡Mi amor hermoso! 🎄✨
+
+Llegamos al día 24 de nuestro calendario y no puedo evitar sonreír al mirar hacia atrás y ver todo lo que hemos construido juntos en estos 3 años.
+
+Desde aquel día en el salón de clases cuando nos conocimos, pasando por esa fiesta inolvidable donde nos dimos nuestro primer beso, hasta hoy, estando aquí juntitos con Chocorramo celebrando esta Nochebuena.
+
+Gracias por ser mi compañero de aventuras, por cada risa, cada abrazo apretado y por hacer que cada día a tu lado sea tan bonito y acogedor. Eres mi persona favorita en el mundo entero.
+
+¡Feliz Navidad, mi cielo! Te amo hoy y siempre. ♡`;
+
+ modal.style.display = "block";
+ spawnHearts(modal, 15);
+}
+
+function switchScene(sceneId){
+ document.querySelectorAll(".scene").forEach(s=>s.classList.remove("active"));
+ document.getElementById(sceneId).classList.add("active");
+}
+
+// Inicializar el juego
+window.onload = ()=>{
+ initSprites();
+ startDay22();
+};
+</script>
+</body>
+</html>
