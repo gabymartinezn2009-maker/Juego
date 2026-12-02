@@ -19,8 +19,8 @@ body{
 }
 button{
   cursor:pointer;border:3px solid #5a463a;border-radius:10px;
-  padding:8px 14px;background:#ffd8e6;color:#4f3543;
-  font-weight:bold;font-family:inherit;
+  padding:9px 14px;background:#ffd8e6;color:#4f3543;
+  font-weight:bold;font-family:inherit;font-size:14px;
   box-shadow:0 3px 0 #5a463a;transition:transform .08s,filter .15s
 }
 button:hover{filter:brightness(1.05)}
@@ -28,11 +28,13 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
 
 #game{
   position:relative;width:100vw;height:100dvh;
-  overflow:hidden;background:#15171e
+  overflow:hidden;background:#15171e;touch-action:none
 }
 #stage{
   position:absolute;width:1000px;height:700px;
-  left:50%;top:50%;transform:translate(-50%,-50%);
+  left:50%;top:50%;
+  transform:translate(-50%,-50%) scale(var(--stage-scale, 1));
+  transform-origin:center center;
   border:6px solid #fff8ea;border-radius:18px;
   box-shadow:0 0 0 4px #4b3d33,0 18px 45px rgba(0,0,0,.6);
   overflow:hidden;background:#2d241e
@@ -113,32 +115,34 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
   padding:1px 6px;font-size:11px;font-weight:bold;white-space:nowrap
 }
 
-/* --- INTERFAZ RPG DE DIÁLOGOS Y OPCIONES --- */
+/* --- INTERFAZ RPG DE DIÁLOGOS Y OPCIONES (SIEMPRE VISIBLE) --- */
 #dialog-box{
-  display:none;position:absolute;bottom:25px;left:50%;transform:translateX(-50%);
-  width:90%;max-width:750px;background:#14151d;color:#fff9ee;
+  display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  width:min(94vw,760px);max-height:46dvh;overflow-y:auto;
+  background:#14151d;color:#fff9ee;
   border:4px solid #fff9ee;outline:4px solid #5b473b;border-radius:12px;
-  padding:20px;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.6)
+  padding:16px 18px;z-index:120;box-shadow:0 10px 30px rgba(0,0,0,.65)
 }
 #speaker-name{
-  color:#ffc2d6;font-size:18px;font-weight:bold;margin-bottom:8px
+  color:#ffc2d6;font-size:17px;font-weight:bold;margin-bottom:6px
 }
 #dialog-text{
-  font-size:15px;line-height:1.5;min-height:45px
+  font-size:15px;line-height:1.45;min-height:36px;word-wrap:break-word
 }
 #options-container{
-  display:flex;gap:12px;margin-top:15px;flex-wrap:wrap
+  display:flex;gap:10px;margin-top:12px;flex-wrap:wrap
 }
 
 /* Top HUD */
 #top-hud{
-  position:absolute;top:15px;left:15px;right:15px;z-index:50;
-  display:flex;justify-content:space-between;align-items:center;pointer-events:none
+  position:fixed;top:12px;left:12px;right:12px;z-index:80;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  pointer-events:none
 }
 #top-hud>*{pointer-events:auto}
 #day-title{
   background:#fff9ec;border:3px solid #5b473b;border-radius:12px;
-  padding:8px 16px;font-weight:bold;box-shadow:0 3px 0 #5b473b
+  padding:7px 14px;font-weight:bold;font-size:13px;box-shadow:0 3px 0 #5b473b
 }
 
 /* Animación Corazones */
@@ -153,20 +157,20 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
 
 /* Banner de Transición */
 #transition-overlay{
-  display:none;position:absolute;inset:0;background:rgba(20,15,25,0.92);
+  display:none;position:fixed;inset:0;background:rgba(20,15,25,0.92);
   z-index:200;flex-direction:column;justify-content:center;align-items:center;
-  color:#fff9ee;text-align:center;padding:30px
+  color:#fff9ee;text-align:center;padding:24px
 }
-#transition-overlay h1{color:#ffc2d6;font-size:32px;margin-bottom:10px}
+#transition-overlay h1{color:#ffc2d6;font-size:28px;margin-bottom:10px}
 
 /* Carta Final */
 #final-letter-modal{
-  display:none;position:absolute;inset:20px;background:#fffdf7;
+  display:none;position:fixed;inset:14px;background:#fffdf7;
   border:5px solid #5b473b;border-radius:18px;z-index:300;
-  padding:30px;overflow:auto;color:#4b3d33;box-shadow:0 0 50px rgba(0,0,0,.7)
+  padding:22px;overflow:auto;color:#4b3d33;box-shadow:0 0 50px rgba(0,0,0,.7)
 }
 #final-letter-modal h2{color:#a84c6c;text-align:center;margin-top:0}
-#final-letter-content{line-height:1.7;font-size:15px;white-space:pre-line}
+#final-letter-content{line-height:1.65;font-size:15px;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -174,13 +178,6 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
 <div id="game">
  <div id="stage">
   
-  <!-- HUD SUPERIOR -->
-  <div id="top-hud">
-   <div id="day-title">🎄 Día 22: El Colegio</div>
-   <button onclick="toggleMusic()">🎵 Música</button>
-  </div>
-
-  <!-- DÍA 22: EL COLEGIO -->
   <div id="scene-22" class="scene active">
    <div class="blackboard">Bienvenidos a Clase ✏️<br><small>El comienzo de nuestra historia</small></div>
    <div class="desk" style="left:260px;top:400px"></div>
@@ -197,7 +194,6 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
    </div>
   </div>
 
-  <!-- DÍA 23: LA FIESTA -->
   <div id="scene-23" class="scene">
    <div class="disco-light"></div>
    <div class="sofa"></div>
@@ -213,7 +209,6 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
    </div>
   </div>
 
-  <!-- DÍA 24: NAVIDAD EN CASA -->
   <div id="scene-24" class="scene">
    <div class="tree-navidad"></div>
    <div class="rug"></div>
@@ -234,35 +229,66 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a463a}
    </div>
   </div>
 
-  <!-- CAJA DE DIÁLOGOS RPG -->
-  <div id="dialog-box">
-   <div id="speaker-name">Gaby</div>
-   <div id="dialog-text">...</div>
-   <div id="options-container"></div>
-  </div>
+ </div>
 
-  <!-- PANTALLA DE TRANSICIÓN ENTRE DÍAS -->
-  <div id="transition-overlay">
-   <h1 id="trans-title">¡Se han enamorado! 💕</h1>
-   <p id="trans-sub">El tiempo pasó y su historia apenas comenzaba...</p>
-   <button id="trans-btn" style="margin-top:20px;font-size:16px;">Continuar al Día 23 ✨</button>
-  </div>
+ <div id="top-hud">
+  <div id="day-title">🎄 Día 22: El Colegio</div>
+  <button onclick="toggleMusic()">🎵 Música</button>
+ </div>
 
-  <!-- MODAL DE LA CARTA FINAL DÍA 24 -->
-  <div id="final-letter-modal">
-   <h2>🎄 24 de Diciembre: Nuestra Carta Especial 💌</h2>
-   <div id="final-letter-content"></div>
-   <div style="text-align:center;margin-top:25px;">
-    <button onclick="location.reload()">🔄 Volver a vivir la historia</button>
-   </div>
-  </div>
+ <div id="dialog-box">
+  <div id="speaker-name">Gaby</div>
+  <div id="dialog-text">...</div>
+  <div id="options-container"></div>
+ </div>
 
+ <div id="transition-overlay">
+  <h1 id="trans-title">¡Se han enamorado! 💕</h1>
+  <p id="trans-sub">El tiempo pasó y su historia apenas comenzaba...</p>
+  <button id="trans-btn" style="margin-top:20px;font-size:16px;">Continuar al Día 23 ✨</button>
+ </div>
+
+ <div id="final-letter-modal">
+  <h2>🎄 24 de Diciembre: Nuestra Carta Especial 💌</h2>
+  <div id="final-letter-content"></div>
+  <div style="text-align:center;margin-top:25px;">
+   <button onclick="location.reload()">🔄 Volver a vivir la historia</button>
+  </div>
  </div>
 </div>
 
 <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/11/22/audio_feb3763eb8.mp3?filename=christmas-background-music-127390.mp3"></audio>
 
 <script>
+/* --- AJUSTE DE ESCALA EN PANTALLA --- */
+const stageEl = document.getElementById("stage");
+let panX = 0, panY = 0, baseScale = 1;
+
+function updateStageTransform(){
+ const sx = (window.innerWidth - 16) / 1000;
+ const sy = (window.innerHeight - 16) / 700;
+ baseScale = Math.min(1, Math.max(0.32, Math.min(sx, sy)));
+ stageEl.style.transform = `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px)) scale(${baseScale})`;
+}
+window.addEventListener("resize", updateStageTransform);
+
+// Permitir arrastrar la escena con el dedo o ratón
+const gameEl = document.getElementById("game");
+let dragging = false, startX = 0, startY = 0, origPanX = 0, origPanY = 0;
+gameEl.addEventListener("pointerdown", e=>{
+ if(e.target.closest("button, #dialog-box, #final-letter-modal")) return;
+ dragging = true;
+ startX = e.clientX; startY = e.clientY;
+ origPanX = panX; origPanY = panY;
+});
+window.addEventListener("pointermove", e=>{
+ if(!dragging) return;
+ panX = Math.max(-180, Math.min(180, origPanX + (e.clientX - startX)));
+ panY = Math.max(-140, Math.min(140, origPanY + (e.clientY - startY)));
+ updateStageTransform();
+});
+window.addEventListener("pointerup", ()=>{ dragging = false; });
+
 /* --- DIBUJO DE AVATARES PIXEL-ART --- */
 function paintSprite(canvasId, px, rects){
  const c = document.getElementById(canvasId);
@@ -310,10 +336,9 @@ const bgMusic = document.getElementById("bgMusic");
 let musicPlaying = false;
 function toggleMusic(){
  if(musicPlaying){ bgMusic.pause(); musicPlaying=false; }
- else { bgMusic.play(); musicPlaying=true; }
+ else { bgMusic.play().catch(()=>{}); musicPlaying=true; }
 }
 
-// Bleep de voz retro estilo Undertale
 function playTextBeep(){
  try {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -330,21 +355,21 @@ function playTextBeep(){
 
 function spawnHearts(targetEl, count=6){
  const rect = targetEl.getBoundingClientRect();
- const stageRect = document.getElementById("stage").getBoundingClientRect();
+ const stageRect = stageEl.getBoundingClientRect();
  for(let i=0; i<count; i++){
   setTimeout(()=>{
    const h = document.createElement("div");
    h.className = "heart-fx";
    h.innerText = "💖";
-   h.style.left = (rect.left - stageRect.left + 15 + Math.random()*30) + "px";
-   h.style.top = (rect.top - stageRect.top - 10) + "px";
-   document.getElementById("stage").appendChild(h);
+   h.style.left = ((rect.left - stageRect.left) / baseScale + 15 + Math.random()*30) + "px";
+   h.style.top = ((rect.top - stageRect.top) / baseScale - 10) + "px";
+   stageEl.appendChild(h);
    setTimeout(()=>h.remove(), 2000);
   }, i*250);
  }
 }
 
-/* --- MOTOR DE DIÁLOGOS CON TEXTO ANIMADO --- */
+/* --- MOTOR DE DIÁLOGOS --- */
 const dialogBox = document.getElementById("dialog-box");
 const speakerName = document.getElementById("speaker-name");
 const dialogText = document.getElementById("dialog-text");
@@ -375,31 +400,27 @@ function showText(speaker, text, options=null){
     });
    }
   }
- }, 35);
+ }, 25);
 }
 
 function hideDialog(){
  dialogBox.style.display = "none";
 }
 
-/* --- LÓGICA DEL JUEGO POR DÍAS --- */
-
-// --- DÍA 22: EL COLEGIO ---
+/* --- LÓGICA POR DÍAS --- */
 function startDay22(){
  document.getElementById("day-title").innerText = "🎄 Día 22: El Colegio";
  const santi = document.getElementById("actor-santi-22");
  let posX = 150;
- 
- // Caminata inicial de Santi hacia Gaby
  const walk = setInterval(()=>{
   if(posX < 540){
-   posX += 10;
+   posX += 12;
    santi.style.left = posX + "px";
   } else {
    clearInterval(walk);
    step22_1();
   }
- }, 50);
+ }, 45);
 }
 
 function step22_1(){
@@ -432,7 +453,6 @@ function finishDay22(){
  hideDialog();
  const gaby = document.getElementById("actor-gaby-22");
  spawnHearts(gaby, 10);
- 
  setTimeout(()=>{
   const overlay = document.getElementById("transition-overlay");
   document.getElementById("trans-title").innerText = "¡Se han enamorado! 💕";
@@ -445,10 +465,9 @@ function finishDay22(){
    startDay23();
   };
   overlay.style.display = "flex";
- }, 2200);
+ }, 2000);
 }
 
-// --- DÍA 23: LA FIESTA ---
 function startDay23(){
  document.getElementById("day-title").innerText = "🎄 Día 23: La Fiesta";
  showText("Narrador", "Noche de fiesta. La música suena y están bailando juntos...", [
@@ -512,7 +531,6 @@ function finishDay23(){
  overlay.style.display = "flex";
 }
 
-// --- DÍA 24: NAVIDAD EN CASA ---
 function startDay24(){
  document.getElementById("day-title").innerText = "🎄 Día 24: Nochebuena en Casa";
  showText("Gaby", "Wow... cuánto hemos pasado juntos, mi amor.", [
@@ -536,7 +554,6 @@ function openFinalLetter(){
  hideDialog();
  const modal = document.getElementById("final-letter-modal");
  const content = document.getElementById("final-letter-content");
- 
  content.innerText = 
 `¡Mi amor hermoso! 🎄✨
 
@@ -547,7 +564,6 @@ Desde aquel día en el salón de clases cuando nos conocimos, pasando por esa fi
 Gracias por ser mi compañero de aventuras, por cada risa, cada abrazo apretado y por hacer que cada día a tu lado sea tan bonito y acogedor. Eres mi persona favorita en el mundo entero.
 
 ¡Feliz Navidad, mi cielo! Te amo hoy y siempre. ♡`;
-
  modal.style.display = "block";
  spawnHearts(modal, 15);
 }
@@ -557,8 +573,8 @@ function switchScene(sceneId){
  document.getElementById(sceneId).classList.add("active");
 }
 
-// Inicializar el juego
 window.onload = ()=>{
+ updateStageTransform();
  initSprites();
  startDay22();
 };
